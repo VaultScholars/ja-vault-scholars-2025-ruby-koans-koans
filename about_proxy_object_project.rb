@@ -12,14 +12,42 @@ require File.expand_path(File.dirname(__FILE__) + '/neo')
 # missing handler and any other supporting methods.  The specification
 # of the Proxy class is given in the AboutProxyObjectProject koan.
 
+
 class Proxy
   def initialize(target_object)
     @object = target_object
-    # ADD MORE CODE HERE
+    @messages = []
+    @call_counts = Hash.new(0)
   end
 
-  # WRITE CODE HERE
+  def messages
+    @messages ||= []
+  end
+
+  def called?(method_name)
+    (@call_counts ||= Hash.new(0))[method_name] > 0
+  end
+
+  def number_of_times_called(method_name)
+    (@call_counts ||= Hash.new(0))[method_name]
+  end
+
+  def method_missing(method_name, *args, &block)
+    messages << method_name
+    (@call_counts ||= Hash.new(0))[method_name] += 1
+
+    if @object.respond_to?(method_name)
+      @object.public_send(method_name, *args, &block)
+    else
+      super
+    end
+  end
+
+  def respond_to_missing?(method_name, include_private = false)
+    @object.respond_to?(method_name, include_private) || super
+  end
 end
+
 
 # The proxy object should pass the following Koan:
 #

@@ -20,3 +20,20 @@ end
 # Error class used in part 2.  No need to change this code.
 class TriangleError < StandardError
 end
+
+class TriangleError < StandardError
+end
+
+def triangle(a, b, c)
+  sides = [a, b, c]
+
+  # Rule 1: sides must be positive
+  raise TriangleError if sides.any? { |side| side <= 0 }
+
+  # Rule 2: triangle inequality
+  sides.sort!
+  raise TriangleError if sides[0] + sides[1] <= sides[2]
+
+  # If valid, return something (later koans will use this)
+  :valid
+end
